@@ -1,0 +1,88 @@
+<main>
+  <h1>Census Records</h1>
+  <section aria-labelledby="form-title">
+    <h2 id="form-title">{{ editingId() ? 'Edit Census Record' : 'Add Census Record' }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="saveRecord()">
+      <p><label>Census year <input type="number" formControlName="year" min="1" required></label></p>
+      <p><label>Census taker’s name <input formControlName="censusTaker" required></label></p>
+      <p><label>Number of people in household <input type="number" formControlName="householdSize" min="0"
+            required></label></p>
+      <p><label>Street <input formControlName="street" required></label></p>
+      <p><label>City <input formControlName="city" required></label></p>
+      <p><label>State <input formControlName="state" required></label></p>
+      <p><label>ZIP code <input formControlName="zipCode" inputmode="numeric" required></label></p>
+
+      <button type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Saving…' : editingId() ? 'Save changes' : 'Add record' }}
+      </button>
+
+      @if (editingId()) {
+      <button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
+      }
+    </form>
+
+    @if (formMessage()) {
+    <p role="status">{{ formMessage() }}</p>
+    }
+    @if (formError()) {
+    <p role="alert">{{ formError() }}</p>
+    }
+  </section>
+
+  @if (loading()) {
+  <p role="status">Loading census records…</p>
+  } @else if (error()) {
+  <p role="alert">{{ error() }}</p>
+  } @else {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Census Year</th>
+        <th scope="col">Census Taker’s Name</th>
+        <th scope="col">Number of People in Household</th>
+        <th scope="col">Household State</th>
+        <th scope="col">Household City</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (record of records(); track record._id) {
+      <tr>
+        <td>{{ record.year }}</td>
+        <td>{{ record.censusTaker }}</td>
+        <td>{{ record.householdSize }}</td>
+        <td>{{ record.state }}</td>
+        <td>{{ record.city }}</td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="5">No census records yet.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  @if (records().length > 0) {
+  <section aria-labelledby="manage-title">
+    <h2 id="manage-title">Manage records</h2>
+    <label>
+      Select a record
+      <select #selectedRecord>
+        <option value="">Choose a record</option>
+        @for (record of records(); track record._id) {
+        <option [value]="record._id">
+          {{ record.censusTaker }} — {{ record.year }} — {{ record.city }}
+        </option>
+        }
+      </select>
+    </label>
+    <button type="button" (click)="startEdit(selectedRecord.value)" [disabled]="saving() || deleting()">
+      Edit selected
+    </button>
+    <button type="button" (click)="deleteRecord(selectedRecord.value)"
+      [disabled]="saving() || deleting() || editingId() !== null">
+      {{ deleting() ? 'Deleting…' : 'Delete selected' }}
+    </button>
+  </section>
+  }
+  }
+</main>
